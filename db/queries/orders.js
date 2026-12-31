@@ -71,3 +71,28 @@ export async function createOrderFromCart(userId) {
     client.release();
   }
 }
+
+/** Gets all of a user's orders, newest first, each with its items */
+export async function getOrdersByUserId(userId) {
+  const sql = `
+    SELECT orders.*,
+      json_agg(
+        json_build_object(
+          'product_id', order_items.product_id,
+          'name', products.name,
+          'image_url', products.image_url,
+          'quantity', order_items.quantity,
+          'price', order_items.price
+        )
+        ORDER BY order_items.id
+      ) AS items
+    FROM orders
+    JOIN order_items ON order_items.order_id = orders.id
+    JOIN products ON order_items.product_id = products.id
+    WHERE orders.user_id = $1
+    GROUP BY orders.id
+    ORDER BY orders.created_at DESC
+  `;
+  const { rows: orders } = await db.query(sql, [userId]);
+  return orders;
+}

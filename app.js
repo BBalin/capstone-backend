@@ -6,6 +6,7 @@ import usersRouter from "#api/users";
 import productsRouter from "#api/products";
 import cartRouter from "#api/cart";
 import messagesRouter from "#api/messages";
+import ordersRouter from "#api/orders";
 import getUserFromToken from "#middleware/getUserFromToken";
 import handlePostgresErrors from "#middleware/handlePostgresErrors";
 import cors from "cors";
@@ -30,6 +31,7 @@ app.use("/users", usersRouter);
 app.use("/products", productsRouter);
 app.use("/cart", cartRouter);
 app.use("/messages", messagesRouter);
+app.use("/orders", ordersRouter);
 
 app.use(handlePostgresErrors);
 app.use((err, req, res, next) => {
